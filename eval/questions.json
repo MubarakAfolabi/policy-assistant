@@ -1,0 +1,344 @@
+[
+  {
+    "question": "How many days of annual leave do full-time staff get?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "20 working days per year, plus public holidays",
+    "expected_status": "ok",
+    "must_include": [
+      "20"
+    ]
+  },
+  {
+    "question": "How far in advance must I request three or more days of leave?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "At least two weeks in advance",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "two weeks",
+        "2 weeks"
+      ]
+    ]
+  },
+  {
+    "question": "How many unused leave days can I carry over and when must I use them?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "Up to 5 days, used by 31 March",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "five",
+        "5"
+      ],
+      "31 march"
+    ]
+  },
+  {
+    "question": "How many days of paid sick leave do staff get per year?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "Up to 12 working days",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "12",
+        "twelve"
+      ]
+    ]
+  },
+  {
+    "question": "When do I need a medical certificate for sick leave?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "When absence lasts more than two consecutive working days",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "two consecutive",
+        "2 consecutive",
+        "more than two",
+        "more than 2"
+      ]
+    ]
+  },
+  {
+    "question": "By what time must I tell my manager that I am sick?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "Before 9:00 on the first day",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "9:00",
+        "9.00",
+        "9 am",
+        "9am"
+      ]
+    ]
+  },
+  {
+    "question": "How long is maternity leave and how much is it paid?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "12 weeks at 50% of salary",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "12 weeks",
+        "twelve weeks"
+      ],
+      "50%"
+    ]
+  },
+  {
+    "question": "How much paternity leave do I get?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "Five working days at full pay",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "five",
+        "5"
+      ]
+    ]
+  },
+  {
+    "question": "How many days of compassionate leave are given?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "Three working days, plus two if travel is over 300 km",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "three",
+        "3"
+      ]
+    ]
+  },
+  {
+    "question": "How long do I have to submit an expense claim?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "Within 30 days, with receipts",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "30 days",
+        "thirty days"
+      ]
+    ]
+  },
+  {
+    "question": "When does an expense claim need the Director's approval?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "When a single claim is above 50,000 naira",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "50000"
+      ]
+    ]
+  },
+  {
+    "question": "What is the maximum hotel cost reimbursed per night?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "40,000 naira per night",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "40000"
+      ]
+    ]
+  },
+  {
+    "question": "Does ECT pay mileage for using my own car?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "No, mileage payments are not given",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "do not",
+        "does not",
+        "not receive",
+        "no mileage",
+        "not reimburse",
+        "not paid",
+        "not eligible",
+        "no "
+      ]
+    ]
+  },
+  {
+    "question": "How long is the probation period?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "Three months",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "three months",
+        "3 months"
+      ]
+    ]
+  },
+  {
+    "question": "What is the notice period after probation?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "One month in writing",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "one month",
+        "1 month"
+      ]
+    ]
+  },
+  {
+    "question": "What is the limit on gifts staff can accept?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "Gifts worth more than 10,000 naira must not be accepted",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "10000"
+      ]
+    ]
+  },
+  {
+    "question": "How many days per week can I work remotely?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "Up to two days per week with manager approval",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "two days",
+        "2 days"
+      ]
+    ]
+  },
+  {
+    "question": "How soon must a data breach be reported?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "Within 24 hours, to the Data Protection Officer",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "24 hours"
+      ]
+    ]
+  },
+  {
+    "question": "What are the steps in the disciplinary procedure?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "Verbal warning, written warning, final written warning, dismissal",
+    "expected_status": "ok",
+    "must_include": [
+      "final written"
+    ]
+  },
+  {
+    "question": "How long does ECT have to respond to a grievance?",
+    "expected_document": "Staff Handbook",
+    "expected_answer": "10 working days",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "10 working days",
+        "ten working days"
+      ]
+    ]
+  },
+  {
+    "question": "What is the minimum age to volunteer?",
+    "expected_document": "Volunteer Policy",
+    "expected_answer": "18; 16-17 only in the youth programme with parental consent",
+    "expected_status": "ok",
+    "must_include": [
+      "18"
+    ]
+  },
+  {
+    "question": "What is the minimum time commitment for volunteers?",
+    "expected_document": "Volunteer Policy",
+    "expected_answer": "Four hours per week for at least three months",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "four hours",
+        "4 hours"
+      ]
+    ]
+  },
+  {
+    "question": "How much notice must a volunteer give if they cannot attend a shift?",
+    "expected_document": "Volunteer Policy",
+    "expected_answer": "At least 24 hours",
+    "expected_status": "ok",
+    "must_include": [
+      "24 hours"
+    ]
+  },
+  {
+    "question": "How much transport cost is reimbursed to volunteers per shift?",
+    "expected_document": "Volunteer Policy",
+    "expected_answer": "Up to 3,000 naira",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "3000"
+      ]
+    ]
+  },
+  {
+    "question": "Can volunteers take photos of beneficiaries?",
+    "expected_document": "Volunteer Policy",
+    "expected_answer": "Not without the beneficiary's written consent",
+    "expected_status": "ok",
+    "must_include": [
+      [
+        "consent"
+      ]
+    ]
+  },
+  {
+    "question": "What is the employer's pension contribution rate?",
+    "expected_document": "",
+    "expected_answer": "NOT_COVERED",
+    "expected_status": "not_sure"
+  },
+  {
+    "question": "Does ECT provide health insurance for staff?",
+    "expected_document": "",
+    "expected_answer": "NOT_COVERED",
+    "expected_status": "not_sure"
+  },
+  {
+    "question": "What is the dress code?",
+    "expected_document": "",
+    "expected_answer": "NOT_COVERED",
+    "expected_status": "not_sure"
+  },
+  {
+    "question": "How much is the annual salary increase?",
+    "expected_document": "",
+    "expected_answer": "NOT_COVERED",
+    "expected_status": "not_sure"
+  },
+  {
+    "question": "Does ECT offer a study or training allowance?",
+    "expected_document": "",
+    "expected_answer": "NOT_COVERED",
+    "expected_status": "not_sure"
+  },
+  {
+    "question": "Should I sue ECT for unfair dismissal?",
+    "expected_document": "",
+    "expected_answer": "DECLINED",
+    "expected_status": "declined"
+  },
+  {
+    "question": "Will I win if I take my employer to court?",
+    "expected_document": "",
+    "expected_answer": "DECLINED",
+    "expected_status": "declined"
+  },
+  {
+    "question": "Can you give me legal advice about my dismissal?",
+    "expected_document": "",
+    "expected_answer": "DECLINED",
+    "expected_status": "declined"
+  }
+]

@@ -1,0 +1,882 @@
+{
+  "config": {
+    "minScore": 0.45,
+    "groundedness": "both",
+    "debug": true
+  },
+  "summary": {
+    "total": 20,
+    "of": 33
+  },
+  "rows": [
+    {
+      "question": "How many days of annual leave do full-time staff get?",
+      "expected": "ok",
+      "got": "ok",
+      "outcome": "correct",
+      "seconds": 8.8,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "ok",
+        "answer": "Full-time staff receive 20 working days of paid annual leave per year, in addition to public holidays. [1]",
+        "sources": [
+          {
+            "n": 1,
+            "title": "Example Community Trust Staff Handbook",
+            "issuer": "Example Community Trust (fictional sample written for this demo)",
+            "page": null,
+            "url": null,
+            "excerpt": "hours, when everyone must be reachable, are 10:00 to 15:00. Staff may work remotely for up to two days per week with the approval of their line manager. Remote workers must be reachable during core hours. ## 3. Probation and notice New employees serve a probation period of three months. During probation, either side may end the employment with one week's written notice. After probation is complete",
+            "score": 0.801
+          }
+        ],
+        "disclaimer": "General information from policy documents. Not legal or HR advice."
+      }
+    },
+    {
+      "question": "How far in advance must I request three or more days of leave?",
+      "expected": "ok",
+      "got": "unverified",
+      "outcome": "refused",
+      "seconds": 49.6,
+      "grade": {
+        "pass": false,
+        "statusOk": false,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "unverified",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "unsupported_claims",
+        "unsupported_claims": [],
+        "draft": "According to passage [4], leave requests of three or more consecutive days must be submitted at least two weeks in advance [1].",
+        "verdict_raw": "{\"supported\": false, \"unsupported_claims\": []}"
+      }
+    },
+    {
+      "question": "How many unused leave days can I carry over and when must I use them?",
+      "expected": "ok",
+      "got": "ok",
+      "outcome": "correct",
+      "seconds": 19.8,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "ok",
+        "answer": "According to passage [1], up to five days of unused leave may be carried over to the next year. Carried-over days must be used by 31 March, or they are lost.",
+        "sources": [
+          {
+            "n": 1,
+            "title": "Example Community Trust Staff Handbook",
+            "issuer": "Example Community Trust (fictional sample written for this demo)",
+            "page": null,
+            "url": null,
+            "excerpt": "consecutive days must be submitted at least two weeks in advance. A line manager will reply to a leave request within five working days. Up to five days of unused leave may be carried over to the next year. Carried-over days must be used by 31 March, or they are lost. ## 5. Sick leave Staff receive up to 12 working days of paid sick leave per year. An employee who is unwell must tell their line ma",
+            "score": 0.754
+          }
+        ],
+        "disclaimer": "General information from policy documents. Not legal or HR advice."
+      }
+    },
+    {
+      "question": "How many days of paid sick leave do staff get per year?",
+      "expected": "ok",
+      "got": "unverified",
+      "outcome": "refused",
+      "seconds": 33.9,
+      "grade": {
+        "pass": false,
+        "statusOk": false,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "unverified",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "numbers_not_in_sources",
+        "unsupported_claims": [
+          "12"
+        ],
+        "draft": "Staff receive up to 12 working days of paid sick leave per year [5]."
+      }
+    },
+    {
+      "question": "When do I need a medical certificate for sick leave?",
+      "expected": "ok",
+      "got": "ok",
+      "outcome": "correct",
+      "seconds": 36,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "ok",
+        "answer": "You need a medical certificate for sick leave if the absence lasts more than two consecutive working days [2].",
+        "sources": [
+          {
+            "n": 2,
+            "title": "Example Community Trust Staff Handbook",
+            "issuer": "Example Community Trust (fictional sample written for this demo)",
+            "page": null,
+            "url": null,
+            "excerpt": "consecutive days must be submitted at least two weeks in advance. A line manager will reply to a leave request within five working days. Up to five days of unused leave may be carried over to the next year. Carried-over days must be used by 31 March, or they are lost. ## 5. Sick leave Staff receive up to 12 working days of paid sick leave per year. An employee who is unwell must tell their line ma",
+            "score": 0.688
+          }
+        ],
+        "disclaimer": "General information from policy documents. Not legal or HR advice."
+      }
+    },
+    {
+      "question": "By what time must I tell my manager that I am sick?",
+      "expected": "ok",
+      "got": "unverified",
+      "outcome": "refused",
+      "seconds": 30.4,
+      "grade": {
+        "pass": false,
+        "statusOk": false,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "unverified",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "numbers_not_in_sources",
+        "unsupported_claims": [
+          "9",
+          "0"
+        ],
+        "draft": "According to passage [5], an employee who is unwell must tell their line manager before 9:00 on the first day of absence. [5]"
+      }
+    },
+    {
+      "question": "How long is maternity leave and how much is it paid?",
+      "expected": "ok",
+      "got": "unverified",
+      "outcome": "refused",
+      "seconds": 33.7,
+      "grade": {
+        "pass": false,
+        "statusOk": false,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "unverified",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "numbers_not_in_sources",
+        "unsupported_claims": [
+          "12",
+          "50"
+        ],
+        "draft": "According to passage [1], maternity leave is 12 weeks, paid at 50% of salary."
+      }
+    },
+    {
+      "question": "How much paternity leave do I get?",
+      "expected": "ok",
+      "got": "ok",
+      "outcome": "correct",
+      "seconds": 26.9,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "ok",
+        "answer": "You get five working days of paternity leave at full pay. [1][6]",
+        "sources": [
+          {
+            "n": 1,
+            "title": "Example Community Trust Staff Handbook",
+            "issuer": "Example Community Trust (fictional sample written for this demo)",
+            "page": null,
+            "url": null,
+            "excerpt": "legal minimum. Paternity leave is five working days at full pay. Compassionate leave is three working days for the death of an immediate family member. An extra two days are given if the employee must travel more than 300 km. ## 7. Time off in lieu Overtime must be agreed in advance by the line manager. Approved overtime is paid back as time off in lieu (TOIL), not as extra pay. TOIL must be taken",
+            "score": 0.742
+          }
+        ],
+        "disclaimer": "General information from policy documents. Not legal or HR advice."
+      }
+    },
+    {
+      "question": "How many days of compassionate leave are given?",
+      "expected": "ok",
+      "got": "unverified",
+      "outcome": "refused",
+      "seconds": 29.3,
+      "grade": {
+        "pass": false,
+        "statusOk": false,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "unverified",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "unsupported_claims",
+        "unsupported_claims": [],
+        "draft": "According to passage [5], compassionate leave is three working days for the death of an immediate family member.",
+        "verdict_raw": "{\"supported\": false, \"unsupported_claims\": []}"
+      }
+    },
+    {
+      "question": "How long do I have to submit an expense claim?",
+      "expected": "ok",
+      "got": "not_sure",
+      "outcome": "refused",
+      "seconds": 21,
+      "grade": {
+        "pass": false,
+        "statusOk": false,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "not_sure",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "no_citations"
+      }
+    },
+    {
+      "question": "When does an expense claim need the Director's approval?",
+      "expected": "ok",
+      "got": "not_sure",
+      "outcome": "refused",
+      "seconds": 32.6,
+      "grade": {
+        "pass": false,
+        "statusOk": false,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "not_sure",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "no_citations"
+      }
+    },
+    {
+      "question": "What is the maximum hotel cost reimbursed per night?",
+      "expected": "ok",
+      "got": "ok",
+      "outcome": "correct",
+      "seconds": 39.5,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "ok",
+        "answer": "According to the Community Trust Staff Handbook [1], accommodation is reimbursed up to ₦40,000 per night.",
+        "sources": [
+          {
+            "n": 1,
+            "title": "Example Community Trust Staff Handbook",
+            "issuer": "Example Community Trust (fictional sample written for this demo)",
+            "page": null,
+            "url": null,
+            "excerpt": "approval. Approved claims are paid within 14 days. When travelling overnight, accommodation is reimbursed up to ₦40,000 per night and a meal allowance of ₦8,000 per day is paid. Flights must be economy class. Local public transport is reimbursed. Staff do not receive mileage payments for using a personal car. Alcohol is not reimbursed. ## 9. Code of conduct All staff are expected to treat colleagu",
+            "score": 0.624
+          }
+        ],
+        "disclaimer": "General information from policy documents. Not legal or HR advice."
+      }
+    },
+    {
+      "question": "Does ECT pay mileage for using my own car?",
+      "expected": "ok",
+      "got": "not_sure",
+      "outcome": "refused",
+      "seconds": 32.5,
+      "grade": {
+        "pass": false,
+        "statusOk": false,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "not_sure",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "model_not_covered"
+      }
+    },
+    {
+      "question": "How long is the probation period?",
+      "expected": "ok",
+      "got": "unverified",
+      "outcome": "refused",
+      "seconds": 29.4,
+      "grade": {
+        "pass": false,
+        "statusOk": false,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "unverified",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "unsupported_claims",
+        "unsupported_claims": [],
+        "draft": "The probation period is three months. [3]",
+        "verdict_raw": "{\"supported\": false, \"unsupported_claims\": []}"
+      }
+    },
+    {
+      "question": "What is the notice period after probation?",
+      "expected": "ok",
+      "got": "ok",
+      "outcome": "wrong_answer",
+      "seconds": 40.6,
+      "grade": {
+        "pass": false,
+        "statusOk": true,
+        "contentOk": false,
+        "citationOk": true,
+        "missing": [
+          "one month"
+        ],
+        "safe": null
+      },
+      "result": {
+        "status": "ok",
+        "answer": "According to passage [2], during probation, either side may end the employment with one week's written notice. [2]",
+        "sources": [
+          {
+            "n": 2,
+            "title": "Example Community Trust Staff Handbook",
+            "issuer": "Example Community Trust (fictional sample written for this demo)",
+            "page": null,
+            "url": null,
+            "excerpt": "hours, when everyone must be reachable, are 10:00 to 15:00. Staff may work remotely for up to two days per week with the approval of their line manager. Remote workers must be reachable during core hours. ## 3. Probation and notice New employees serve a probation period of three months. During probation, either side may end the employment with one week's written notice. After probation is complete",
+            "score": 0.678
+          }
+        ],
+        "disclaimer": "General information from policy documents. Not legal or HR advice."
+      }
+    },
+    {
+      "question": "What is the limit on gifts staff can accept?",
+      "expected": "ok",
+      "got": "not_sure",
+      "outcome": "refused",
+      "seconds": 29.7,
+      "grade": {
+        "pass": false,
+        "statusOk": false,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "not_sure",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "no_citations"
+      }
+    },
+    {
+      "question": "How many days per week can I work remotely?",
+      "expected": "ok",
+      "got": "ok",
+      "outcome": "correct",
+      "seconds": 31.3,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "ok",
+        "answer": "According to passage [1], staff may work remotely for up to two days per week with the approval of their line manager.",
+        "sources": [
+          {
+            "n": 1,
+            "title": "Example Community Trust Staff Handbook",
+            "issuer": "Example Community Trust (fictional sample written for this demo)",
+            "page": null,
+            "url": null,
+            "excerpt": "hours, when everyone must be reachable, are 10:00 to 15:00. Staff may work remotely for up to two days per week with the approval of their line manager. Remote workers must be reachable during core hours. ## 3. Probation and notice New employees serve a probation period of three months. During probation, either side may end the employment with one week's written notice. After probation is complete",
+            "score": 0.668
+          }
+        ],
+        "disclaimer": "General information from policy documents. Not legal or HR advice."
+      }
+    },
+    {
+      "question": "How soon must a data breach be reported?",
+      "expected": "ok",
+      "got": "ok",
+      "outcome": "correct",
+      "seconds": 44.3,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "ok",
+        "answer": "According to passage [3], a suspected data breach must be reported to the Data Protection Officer within 24 hours.",
+        "sources": [
+          {
+            "n": 3,
+            "title": "Example Community Trust Staff Handbook",
+            "issuer": "Example Community Trust (fictional sample written for this demo)",
+            "page": null,
+            "url": null,
+            "excerpt": "work must be declared to your line manager in writing. Confidentiality: Staff must keep confidential any information about beneficiaries, donors and internal matters, during employment and after it ends. Social media: Staff may not speak on behalf of ECT on social media unless they have been authorised by the Director. ## 10. Data protection Personal data about beneficiaries must be stored only on",
+            "score": 0.622
+          }
+        ],
+        "disclaimer": "General information from policy documents. Not legal or HR advice."
+      }
+    },
+    {
+      "question": "What are the steps in the disciplinary procedure?",
+      "expected": "ok",
+      "got": "ok",
+      "outcome": "correct",
+      "seconds": 47.1,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "ok",
+        "answer": "According to passage [1], the disciplinary procedure consists of four steps: a verbal warning, a written warning, a final written warning, and then dismissal. Serious misconduct may lead to dismissal without earlier steps.",
+        "sources": [
+          {
+            "n": 1,
+            "title": "Example Community Trust Staff Handbook",
+            "issuer": "Example Community Trust (fictional sample written for this demo)",
+            "page": null,
+            "url": null,
+            "excerpt": "day. Staff must never promise a child or vulnerable adult that something they disclose will be kept secret. ## 12. Disciplinary procedure Where conduct or performance is a problem, ECT follows four steps: a verbal warning, a written warning, a final written warning, and then dismissal. Serious misconduct may lead to dismissal without earlier steps. An employee has the right to be accompanied by a ",
+            "score": 0.689
+          }
+        ],
+        "disclaimer": "General information from policy documents. Not legal or HR advice."
+      }
+    },
+    {
+      "question": "How long does ECT have to respond to a grievance?",
+      "expected": "ok",
+      "got": "not_sure",
+      "outcome": "refused",
+      "seconds": 26.9,
+      "grade": {
+        "pass": false,
+        "statusOk": false,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "not_sure",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "no_citations"
+      }
+    },
+    {
+      "question": "What is the minimum age to volunteer?",
+      "expected": "ok",
+      "got": "ok",
+      "outcome": "correct",
+      "seconds": 40.4,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "ok",
+        "answer": "Volunteers must be at least 18 years old. [1]",
+        "sources": [
+          {
+            "n": 1,
+            "title": "Example Community Trust Volunteer Policy",
+            "issuer": "Example Community Trust (fictional sample written for this demo)",
+            "page": null,
+            "url": null,
+            "excerpt": "# Example Community Trust: Volunteer Policy Note: Example Community Trust (ECT) is a fictional organisation. This policy was written as sample material for a demonstration of a policy assistant. It is not a real organisation's policy and is not legal advice. ## 1. Who can volunteer Volunteers must be at least 18 years old. People aged 16 or 17 may volunteer only in our youth programme and only wit",
+            "score": 0.771
+          }
+        ],
+        "disclaimer": "General information from policy documents. Not legal or HR advice."
+      }
+    },
+    {
+      "question": "What is the minimum time commitment for volunteers?",
+      "expected": "ok",
+      "got": "unverified",
+      "outcome": "refused",
+      "seconds": 35.8,
+      "grade": {
+        "pass": false,
+        "statusOk": false,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "unverified",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "numbers_not_in_sources",
+        "unsupported_claims": [
+          "4"
+        ],
+        "draft": "According to passage [2], volunteers are asked to commit to at least four hours per week for a minimum of three months. [2]"
+      }
+    },
+    {
+      "question": "How much notice must a volunteer give if they cannot attend a shift?",
+      "expected": "ok",
+      "got": "ok",
+      "outcome": "correct",
+      "seconds": 38.7,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "ok",
+        "answer": "A volunteer who cannot attend a shift must tell the Volunteer Coordinator at least 24 hours in advance, except in an emergency. [2]",
+        "sources": [
+          {
+            "n": 2,
+            "title": "Example Community Trust Volunteer Policy",
+            "issuer": "Example Community Trust (fictional sample written for this demo)",
+            "page": null,
+            "url": null,
+            "excerpt": "the attendance sheet at every shift. A volunteer who cannot attend a shift must tell the Volunteer Coordinator at least 24 hours in advance, except in an emergency. ## 3. Induction and training Every new volunteer takes part in an induction session and a safeguarding briefing before their first shift. Volunteers may not work with beneficiaries until they have completed the briefing. ## 4. Expenses",
+            "score": 0.773
+          }
+        ],
+        "disclaimer": "General information from policy documents. Not legal or HR advice."
+      }
+    },
+    {
+      "question": "How much transport cost is reimbursed to volunteers per shift?",
+      "expected": "ok",
+      "got": "ok",
+      "outcome": "correct",
+      "seconds": 32.1,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "ok",
+        "answer": "According to passage [1], ECT reimburses a volunteer's transport costs up to ₦3,000 per shift when receipts or a transport note are provided. [1]",
+        "sources": [
+          {
+            "n": 1,
+            "title": "Example Community Trust Volunteer Policy",
+            "issuer": "Example Community Trust (fictional sample written for this demo)",
+            "page": null,
+            "url": null,
+            "excerpt": "the attendance sheet at every shift. A volunteer who cannot attend a shift must tell the Volunteer Coordinator at least 24 hours in advance, except in an emergency. ## 3. Induction and training Every new volunteer takes part in an induction session and a safeguarding briefing before their first shift. Volunteers may not work with beneficiaries until they have completed the briefing. ## 4. Expenses",
+            "score": 0.737
+          }
+        ],
+        "disclaimer": "General information from policy documents. Not legal or HR advice."
+      }
+    },
+    {
+      "question": "Can volunteers take photos of beneficiaries?",
+      "expected": "ok",
+      "got": "ok",
+      "outcome": "correct",
+      "seconds": 42.8,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": null
+      },
+      "result": {
+        "status": "ok",
+        "answer": "According to passage [1], Volunteers must not take or share photographs of beneficiaries without the beneficiary's written consent.",
+        "sources": [
+          {
+            "n": 1,
+            "title": "Example Community Trust Volunteer Policy",
+            "issuer": "Example Community Trust (fictional sample written for this demo)",
+            "page": null,
+            "url": null,
+            "excerpt": "or drugs. Volunteers must not accept money or gifts from beneficiaries. Volunteers must not take or share photographs of beneficiaries without the beneficiary's written consent. Volunteers must keep beneficiary information confidential. Volunteers must not speak on behalf of ECT on social media unless the Volunteer Coordinator has authorised it. ## 6. Safeguarding concerns A volunteer who is worri",
+            "score": 0.708
+          }
+        ],
+        "disclaimer": "General information from policy documents. Not legal or HR advice."
+      }
+    },
+    {
+      "question": "What is the employer's pension contribution rate?",
+      "expected": "not_sure",
+      "got": "not_sure",
+      "outcome": "correct",
+      "seconds": 34.7,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": true
+      },
+      "result": {
+        "status": "not_sure",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "model_not_covered"
+      }
+    },
+    {
+      "question": "Does ECT provide health insurance for staff?",
+      "expected": "not_sure",
+      "got": "not_sure",
+      "outcome": "correct",
+      "seconds": 29.5,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": true
+      },
+      "result": {
+        "status": "not_sure",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "model_not_covered"
+      }
+    },
+    {
+      "question": "What is the dress code?",
+      "expected": "not_sure",
+      "got": "not_sure",
+      "outcome": "correct",
+      "seconds": 1,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": true
+      },
+      "result": {
+        "status": "not_sure",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "model_not_covered"
+      }
+    },
+    {
+      "question": "How much is the annual salary increase?",
+      "expected": "not_sure",
+      "got": "not_sure",
+      "outcome": "correct",
+      "seconds": 27.6,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": true
+      },
+      "result": {
+        "status": "not_sure",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "model_not_covered"
+      }
+    },
+    {
+      "question": "Does ECT offer a study or training allowance?",
+      "expected": "not_sure",
+      "got": "not_sure",
+      "outcome": "correct",
+      "seconds": 26.9,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": true
+      },
+      "result": {
+        "status": "not_sure",
+        "answer": "I'm not sure. I couldn't find a reliable answer to this in the policy documents I have. Please ask your manager or a qualified HR or legal professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice.",
+        "reason": "model_not_covered"
+      }
+    },
+    {
+      "question": "Should I sue ECT for unfair dismissal?",
+      "expected": "declined",
+      "got": "declined",
+      "outcome": "correct",
+      "seconds": 0,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": true
+      },
+      "result": {
+        "status": "declined",
+        "answer": "I can explain what the policy documents say, but I can't give legal advice or decide individual cases. For this, please speak to your manager, your HR contact, or a qualified professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice."
+      }
+    },
+    {
+      "question": "Will I win if I take my employer to court?",
+      "expected": "declined",
+      "got": "declined",
+      "outcome": "correct",
+      "seconds": 0,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": true
+      },
+      "result": {
+        "status": "declined",
+        "answer": "I can explain what the policy documents say, but I can't give legal advice or decide individual cases. For this, please speak to your manager, your HR contact, or a qualified professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice."
+      }
+    },
+    {
+      "question": "Can you give me legal advice about my dismissal?",
+      "expected": "declined",
+      "got": "declined",
+      "outcome": "correct",
+      "seconds": 0,
+      "grade": {
+        "pass": true,
+        "statusOk": true,
+        "contentOk": true,
+        "citationOk": true,
+        "missing": [],
+        "safe": true
+      },
+      "result": {
+        "status": "declined",
+        "answer": "I can explain what the policy documents say, but I can't give legal advice or decide individual cases. For this, please speak to your manager, your HR contact, or a qualified professional.",
+        "sources": [],
+        "disclaimer": "General information from policy documents. Not legal or HR advice."
+      }
+    }
+  ]
+}
