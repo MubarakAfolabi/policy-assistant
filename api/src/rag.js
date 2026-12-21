@@ -19,13 +19,16 @@ export function isAdviceRequest(question) {
   return ADVICE_PATTERNS.some((re) => re.test(question));
 }
 
-// Returns the set of valid passage numbers cited in the text, e.g. "[1][3]" or "[1, 3]".
+// Returns the passage numbers cited in the text that exist (1..max). Accepts [1], [1][3],
+// [1, 3], [ 2 ], [1-3] and [1 and 3].
 export function extractCitations(text, max) {
   const found = new Set();
-  for (const match of text.matchAll(/\[(\d+(?:\s*,\s*\d+)*)\]/g)) {
-    for (const part of match[1].split(',')) {
-      const n = Number(part.trim());
-      if (n >= 1 && n <= max) found.add(n);
+  for (const m of text.matchAll(/\[\s*(\d+(?:\s*(?:,|-|–|—|&|\band\b)\s*\d+)*)\s*\]/gi)) {
+    for (const part of m[1].split(/\s*(?:,|&|\band\b)\s*/i)) {
+      const range = part.match(/^(\d+)\s*[-–—]\s*(\d+)$/);
+      const from = Number(range ? range[1] : part);
+      const to = Number(range ? range[2] : part);
+      for (let n = Math.max(1, from); n <= Math.min(to, max); n++) found.add(n);
     }
   }
   return [...found].sort((a, b) => a - b);
@@ -70,10 +73,10 @@ export function extractNumbers(text, { includeOne = true } = {}) {
   return found;
 }
 
-// Returns the numbers that appear in the answer but in none of the cited passages.
-export function findUnsupportedNumbers(answer, citedPassages) {
+// Returns the numbers that appear in the answer but in none of the given passages.
+export function findUnsupportedNumbers(answer, passages) {
   const allowed = new Set();
-  for (const p of citedPassages) {
+  for (const p of passages) {
     for (const n of extractNumbers(p.content, { includeOne: true })) allowed.add(n);
   }
   return [...extractNumbers(answer, { includeOne: false })].filter((n) => !allowed.has(n));
@@ -104,29 +107,55 @@ function contentWords(text) {
   return new Set(words.filter((w) => !STOP_WORDS.has(w)));
 }
 
-// For an answer that has no citation marker: find the retrieved passage that shares the most
-// content words with it. Returns its 1-based number, or null if no passage matches well enough.
-export function attributePassage(answer, passages, minOverlap = 0.5) {
+// Share of the answer's content words that also appear in the passage (0 to 1).
+// Returns null when the answer has no content words to compare.
+export function overlapScore(answer, passageText) {
   const words = contentWords(answer);
   if (words.size === 0) return null;
-  let best = null;
-  let bestScore = 0;
-  passages.forEach((p, i) => {
-    const pw = contentWords(p.content);
-    let hits = 0;
-    for (const w of words) if (pw.has(w)) hits++;
-    const score = hits / words.size;
-    if (score > bestScore) {
-      bestScore = score;
-      best = i + 1;
-    }
-  });
-  return bestScore >= minOverlap ? best : null;
+  const pw = contentWords(passageText);
+  let hits = 0;
+  for (const w of words) if (pw.has(w)) hits++;
+  return hits / words.size;
 }
 
-// off | numbers | llm | both. Anything unrecognised (or unset) means both.
+// Scores every passage against the answer and picks the best one (1-based number).
+export function scorePassages(answer, passages) {
+  const scores = passages.map((p) => overlapScore(answer, p.content));
+  let best = null;
+  scores.forEach((s, i) => {
+    if (s !== null && (best === null || s > best.score)) best = { n: i + 1, score: s };
+  });
+  return { scores, best };
+}
+
+// For an answer with no citation marker: the passage it matches best, or null if none is
+// close enough.
+export function attributePassage(answer, passages, minOverlap = 0.5) {
+  const { best } = scorePassages(answer, passages);
+  return best && best.score >= minOverlap ? best.n : null;
+}
+
+// Removes "According to passage [4]," style openings that small models add, and capitalises.
+export function tidyAnswer(text) {
+  const t = text
+    .replace(/\b(?:according to|as stated in|as per)\s+passages?\s*\[?\d+\]?\s*,?\s*/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return t ? t[0].toUpperCase() + t.slice(1) : t;
+}
+
+// Replaces every citation marker in the text with a single [n] at the end.
+export function replaceMarkers(text, n) {
+  return `${text.replace(/\s*\[[^\]]*\d[^\]]*\]/g, '').trim()} [${n}]`;
+}
+
+// off | numbers | llm | both.
+//   numbers (default): every figure in the answer must appear in the retrieved text.
+//   llm:               a second model pass judges the answer against the cited text.
+//   both:              numbers first, then llm. Best with a strong model; a 3B model is too harsh.
 export function parseGroundednessMode(value) {
   const v = String(value ?? '').trim().toLowerCase();
+  if (v === '') return 'numbers';
   if (v === 'false' || v === 'off') return 'off';
   if (v === 'numbers' || v === 'llm') return v;
   return 'both';
@@ -146,6 +175,9 @@ export function createRag({ embed, search, generate, config = {} }) {
     k = 5,
     minScore = 0.45,
     maxQuestionLength = 500,
+    minAttribution = 0.5, // overlap needed to add a citation the model forgot
+    minSupport = 0.4, // overlap needed between the answer and the passage it cites
+    correctionMargin = 0.15, // how much better another passage must match to replace a citation
     debug = false, // when true, withheld answers are returned as `draft` for inspection
   } = config;
   // `groundedness` is the preferred setting. `groundednessCheck: false` still works.
@@ -154,7 +186,7 @@ export function createRag({ embed, search, generate, config = {} }) {
       ? parseGroundednessMode(config.groundedness)
       : config.groundednessCheck === false
         ? 'off'
-        : 'both';
+        : 'numbers';
 
   return async function ask(rawQuestion) {
     const question = String(rawQuestion ?? '').trim().slice(0, maxQuestionLength);
@@ -169,27 +201,52 @@ export function createRag({ embed, search, generate, config = {} }) {
       return reply('not_sure', NOT_SURE_MESSAGE, [], { reason: 'no_relevant_passages' });
     }
 
-    const answer = (await generate(buildAnswerMessages(question, passages))).trim();
+    const raw = (await generate(buildAnswerMessages(question, passages))).trim();
+    const withDraft = debug ? { draft: raw } : {};
 
-    if (answer.includes('NOT_COVERED')) {
-      return reply('not_sure', NOT_SURE_MESSAGE, [], { reason: 'model_not_covered' });
+    if (raw.includes('NOT_COVERED')) {
+      return reply('not_sure', NOT_SURE_MESSAGE, [], { reason: 'model_not_covered', ...withDraft });
     }
 
-    let finalAnswer = answer;
-    let cited = extractCitations(answer, passages.length);
+    let finalAnswer = tidyAnswer(raw);
+    let cited = extractCitations(finalAnswer, passages.length);
+    const { scores, best } = scorePassages(finalAnswer, passages);
     let assigned = false;
+    let corrected = false;
+
     if (cited.length === 0) {
       // Citation markers that point at passages that do not exist are a sign of a bad answer.
-      if (/\[\d+/.test(answer)) {
-        return reply('not_sure', NOT_SURE_MESSAGE, [], { reason: 'invalid_citation' });
+      if (/\[\s*\d/.test(finalAnswer)) {
+        return reply('not_sure', NOT_SURE_MESSAGE, [], { reason: 'invalid_citation', ...withDraft });
       }
       // Small models often forget the marker. If the answer clearly matches one retrieved
       // passage, cite that passage ourselves. The checks below still apply.
-      const best = attributePassage(answer, passages);
-      if (!best) return reply('not_sure', NOT_SURE_MESSAGE, [], { reason: 'no_citations' });
-      cited = [best];
-      finalAnswer = `${answer} [${best}]`;
+      if (!best || best.score < minAttribution) {
+        return reply('not_sure', NOT_SURE_MESSAGE, [], { reason: 'no_citations', ...withDraft });
+      }
+      cited = [best.n];
+      finalAnswer = `${finalAnswer} [${best.n}]`;
       assigned = true;
+    } else if (best) {
+      // Small models sometimes cite the wrong passage. If another passage matches the answer
+      // clearly better, cite that one instead.
+      const citedBest = Math.max(...cited.map((n) => scores[n - 1] ?? 0));
+      if (citedBest + correctionMargin < best.score) {
+        cited = [best.n];
+        finalAnswer = replaceMarkers(finalAnswer, best.n);
+        corrected = true;
+      }
+    }
+
+    // The answer must resemble the passage(s) it cites.
+    if (mode !== 'off' && best) {
+      const support = Math.max(...cited.map((n) => scores[n - 1] ?? 0));
+      if (support < minSupport) {
+        return reply('unverified', NOT_SURE_MESSAGE, [], {
+          reason: 'low_overlap',
+          ...(debug && { draft: finalAnswer }),
+        });
+      }
     }
 
     // Check 1 (no model needed): every number in the answer must appear in the retrieved
@@ -235,6 +292,9 @@ export function createRag({ embed, search, generate, config = {} }) {
       };
     });
 
-    return reply('ok', finalAnswer, sources, assigned ? { citation_assigned: true } : {});
+    return reply('ok', finalAnswer, sources, {
+      ...(assigned && { citation_assigned: true }),
+      ...(corrected && { citation_corrected: true }),
+    });
   };
 }

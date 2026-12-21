@@ -53,7 +53,9 @@ Use sources that allow reuse (check each licence or terms), keep the issuer and 
 
 ## Tuning
 - `MIN_SCORE` (default 0.45): passages below this similarity are ignored. Too high and good answers become "not sure"; too low and weak passages leak in. Tune it with `npm run eval`.
-- `TOP_K` (default 5), `GROUNDEDNESS_CHECK=false` to switch the second pass off (faster, less safe).
+- `TOP_K` (default 5).
+- `GROUNDEDNESS_CHECK`: `numbers` (default), `llm`, `both` or `off`. `numbers` blocks any answer containing a figure that is not in the retrieved text, or that does not resemble the passage it cites. `llm` adds a second model pass. See `eval/results/` for measured differences.
+- The code also repairs two common small-model slips: a missing citation is assigned to the passage that best matches the answer, and a wrong citation is replaced when another passage matches clearly better.
 - Small local models can be weak fact-checkers. If the check is too strict or too lenient, try a larger local model or a hosted free tier through `LLM_PROVIDER=openai-compatible`.
 
 ## Roadmap

@@ -1,13 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  addNumberSources,
   createRag,
   extractCitations,
   extractNumbers,
   findUnsupportedNumbers,
   isAdviceRequest,
+  overlapScore,
   parseGroundednessMode,
   parseVerdict,
+  replaceMarkers,
+  tidyAnswer,
 } from '../src/rag.js';
 import { cleanAnswerForCheck } from '../src/prompts.js';
 import { createRateLimiter } from '../src/ratelimit.js';
@@ -83,7 +87,7 @@ test('a citation to a passage that does not exist is not repaired', async () => 
   assert.equal(r.reason, 'invalid_citation');
 });
 
-test('a figure found in another retrieved passage is accepted and that source is added', async () => {
+test('a wrongly cited passage is corrected to the one that matches the answer', async () => {
   const { rag } = makeRag({
     hits: [
       passage({ title: 'Doc A', content: 'Staff may work remotely two days per week.', score: 0.9 }),
@@ -94,7 +98,52 @@ test('a figure found in another retrieved passage is accepted and that source is
   });
   const r = await rag('How many sick days?');
   assert.equal(r.status, 'ok');
-  assert.deepEqual(r.sources.map((s) => s.title), ['Doc A', 'Doc B']);
+  assert.deepEqual(r.sources.map((s) => s.title), ['Doc B']);
+  assert.equal(r.citation_corrected, true);
+  assert.ok(r.answer.endsWith('[2]'));
+});
+
+test('the real-world case: answer cited to the Labour Act but the text is in the handbook', async () => {
+  const { rag } = makeRag({
+    hits: [
+      passage({
+        title: 'Staff Handbook',
+        content: 'Leave requests of three or more consecutive days must be submitted at least two weeks in advance.',
+        score: 0.8,
+      }),
+      passage({
+        title: 'Labour Act',
+        content: 'Every worker shall be entitled after twelve months continuous service to a holiday with full pay of at least six working days.',
+        score: 0.7,
+      }),
+    ],
+    replies: [
+      'According to passage [2], leave requests of three or more consecutive days must be submitted at least two weeks in advance. [2]',
+    ],
+    config: { groundedness: 'numbers' },
+  });
+  const r = await rag('How far in advance must I request leave?');
+  assert.equal(r.status, 'ok');
+  assert.equal(r.sources[0].title, 'Staff Handbook');
+  assert.ok(r.answer.startsWith('Leave requests'));
+  assert.ok(!/according to/i.test(r.answer));
+});
+
+test('an answer that does not resemble the cited passage is withheld', async () => {
+  const { rag } = makeRag({
+    replies: ['The office walls are painted in blue and green colours [1].'],
+    config: { groundedness: 'numbers' },
+  });
+  const r = await rag('How many days of leave?');
+  assert.equal(r.status, 'unverified');
+  assert.equal(r.reason, 'low_overlap');
+});
+
+test('debug mode also exposes answers that were refused for other reasons', async () => {
+  const { rag } = makeRag({ replies: ['NOT_COVERED'], config: { debug: true } });
+  const r = await rag('What is the dress code?');
+  assert.equal(r.status, 'not_sure');
+  assert.equal(r.draft, 'NOT_COVERED');
 });
 
 test('citation to a passage that does not exist is ignored', async () => {
@@ -129,7 +178,10 @@ test('debug mode exposes the withheld draft, normal mode does not', async () => 
 });
 
 test('unreadable groundedness verdict fails closed', async () => {
-  const { rag } = makeRag({ replies: ['Staff get 20 days [1].', 'looks fine to me'] });
+  const { rag } = makeRag({
+    replies: ['Staff get 20 days [1].', 'looks fine to me'],
+    config: { groundedness: 'llm' },
+  });
   const r = await rag('How many days of leave?');
   assert.equal(r.status, 'unverified');
   assert.equal(r.reason, 'unreadable_verdict');
@@ -207,6 +259,7 @@ test('mode both: a good, grounded answer passes both checks', async () => {
       'Full-time staff receive 20 days of paid annual leave per year [1].',
       '{"supported": true, "unsupported_claims": []}',
     ],
+    config: { groundedness: 'both' },
   });
   const r = await rag('How many days of leave?');
   assert.equal(r.status, 'ok');
@@ -226,7 +279,7 @@ test('number helpers', () => {
 });
 
 test('mode parsing and answer cleaning', () => {
-  assert.equal(parseGroundednessMode(undefined), 'both');
+  assert.equal(parseGroundednessMode(undefined), 'numbers');
   assert.equal(parseGroundednessMode('true'), 'both');
   assert.equal(parseGroundednessMode('false'), 'off');
   assert.equal(parseGroundednessMode('Numbers'), 'numbers');
@@ -234,6 +287,28 @@ test('mode parsing and answer cleaning', () => {
   assert.equal(
     cleanAnswerForCheck('According to passage [1], staff receive 20 days [1][2].'),
     'staff receive 20 days .'
+  );
+});
+
+test('citation markers are read in several forms', () => {
+  assert.deepEqual(extractCitations('x [1-3]', 5), [1, 2, 3]);
+  assert.deepEqual(extractCitations('x [ 2 ]', 5), [2]);
+  assert.deepEqual(extractCitations('x [1 and 3]', 5), [1, 3]);
+  assert.deepEqual(extractCitations('x [2–4]', 3), [2, 3]);
+  assert.deepEqual(extractCitations('x [9]', 3), []);
+});
+
+test('text helpers', () => {
+  assert.equal(
+    tidyAnswer('According to passage [4], leave requests need two weeks. [4]'),
+    'Leave requests need two weeks. [4]'
+  );
+  assert.equal(replaceMarkers('Staff get 20 days [3]. More [2].', 1), 'Staff get 20 days. More. [1]');
+  assert.equal(overlapScore('Yes.', 'anything'), null);
+  assert.ok(overlapScore('Staff receive annual leave', 'Staff annual leave policy') > 0.5);
+  assert.deepEqual(
+    addNumberSources('Up to 12 days [1].', [{ content: 'Remote work two days.' }, { content: 'Sick leave is 12 days.' }], [1]),
+    [1, 2]
   );
 });
 
