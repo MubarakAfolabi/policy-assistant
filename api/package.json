@@ -5,6 +5,7 @@
   "type": "module",
   "engines": { "node": ">=18" },
   "scripts": {
+    "migrate": "node scripts/migrate.js",
     "ingest": "node scripts/ingest.js",
     "query": "node scripts/query.js",
     "ask": "node scripts/ask.js",

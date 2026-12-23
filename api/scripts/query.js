@@ -11,7 +11,7 @@ async function main() {
     return;
   }
 
-  const [vector] = await embed(question);
+  const [vector] = await embed(question, 'query');
   const results = await searchChunks(vector, 5);
 
   if (results.length === 0) {

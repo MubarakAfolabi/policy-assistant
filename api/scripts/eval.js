@@ -22,7 +22,7 @@ async function main() {
 
   let hits = 0;
   for (const q of questions) {
-    const [vector] = await embed(q.question);
+    const [vector] = await embed(q.question, 'query');
     const results = await searchChunks(vector, K);
     const hit = results.some((r) =>
       r.title.toLowerCase().includes(q.expected_document.toLowerCase())

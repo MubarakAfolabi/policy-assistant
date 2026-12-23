@@ -80,11 +80,20 @@ test('a missing citation is assigned to the passage that matches the answer', as
   assert.equal(r.sources[0].n, 1);
 });
 
-test('a citation to a passage that does not exist is not repaired', async () => {
-  const { rag } = makeRag({ replies: ['Staff get 20 days of paid annual leave [7].'] });
+test('a citation that is really a section number is replaced by the best-matching passage', async () => {
+  const { rag } = makeRag({ replies: ['Staff get 20 days of paid annual leave per year. [8]'] });
+  const r = await rag('How many days of leave?');
+  assert.equal(r.status, 'ok');
+  assert.equal(r.citation_assigned, true);
+  assert.ok(r.answer.endsWith('[1]'));
+  assert.ok(!r.answer.includes('[8]'));
+});
+
+test('a bad citation on an answer that matches nothing is rejected', async () => {
+  const { rag } = makeRag({ replies: ['The office walls are painted blue and green [9].'] });
   const r = await rag('How many days of leave?');
   assert.equal(r.status, 'not_sure');
-  assert.equal(r.reason, 'invalid_citation');
+  assert.equal(r.reason, 'no_citations');
 });
 
 test('a wrongly cited passage is corrected to the one that matches the answer', async () => {
@@ -146,10 +155,12 @@ test('debug mode also exposes answers that were refused for other reasons', asyn
   assert.equal(r.draft, 'NOT_COVERED');
 });
 
-test('citation to a passage that does not exist is ignored', async () => {
+test('citation to a passage that does not exist is replaced by the best match', async () => {
   const { rag } = makeRag({ replies: ['Staff get 20 days of leave [7].'] });
   const r = await rag('How many days of leave?');
-  assert.equal(r.status, 'not_sure');
+  assert.equal(r.status, 'ok');
+  assert.equal(r.citation_assigned, true);
+  assert.equal(r.sources[0].n, 1);
 });
 
 test('failed groundedness check blocks the answer', async () => {
@@ -341,4 +352,21 @@ test('rate limiter blocks after the limit and recovers after the window', () => 
   assert.equal(blocked.status, 429);
   t = 1500;
   assert.equal(run().nextCalled, true);
+});
+
+test('tidyAnswer removes a leading bullet marker', async () => {
+  const { tidyAnswer } = await import('../src/rag.js');
+  assert.equal(tidyAnswer('* Staff get 20 days. [1]'), 'Staff get 20 days. [1]');
+  assert.equal(tidyAnswer('- staff get 20 days'), 'Staff get 20 days');
+  assert.equal(tidyAnswer('-5 degrees is cold'), '-5 degrees is cold');
+});
+
+test('makeExcerpt ends at a sentence or word, never mid-word', async () => {
+  const { makeExcerpt } = await import('../src/rag.js');
+  const text = 'Leave builds up monthly. '.repeat(30) + 'Up to five days may be carried over.';
+  const out = makeExcerpt(text, 100);
+  assert.ok(out.length <= 100 && out.endsWith('.'), out);
+  const noStops = makeExcerpt('word '.repeat(200), 100);
+  assert.ok(noStops.endsWith('\u2026') && !/\swor$/.test(noStops));
+  assert.equal(makeExcerpt('Short text.'), 'Short text.');
 });

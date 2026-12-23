@@ -139,9 +139,20 @@ export function attributePassage(answer, passages, minOverlap = 0.5) {
 export function tidyAnswer(text) {
   const t = text
     .replace(/\b(?:according to|as stated in|as per)\s+passages?\s*\[?\d+\]?\s*,?\s*/gi, '')
+    .replace(/^\s*[*\-\u2022]\s+/, '') // a leading bullet marker some models add
     .replace(/\s{2,}/g, ' ')
     .trim();
   return t ? t[0].toUpperCase() + t.slice(1) : t;
+}
+
+// A readable excerpt for the source card: ends at a sentence if possible, never mid-word.
+export function makeExcerpt(content, max = 500) {
+  const text = String(content ?? '').replace(/\s+/g, ' ').trim();
+  if (text.length <= max) return text;
+  const head = text.slice(0, max);
+  const end = Math.max(head.lastIndexOf('. '), head.lastIndexOf('! '), head.lastIndexOf('? '));
+  if (end > max * 0.5) return head.slice(0, end + 1);
+  return `${head.slice(0, head.lastIndexOf(' ')).trimEnd()}\u2026`;
 }
 
 // Replaces every citation marker in the text with a single [n] at the end.
@@ -188,14 +199,15 @@ export function createRag({ embed, search, generate, config = {} }) {
         ? 'off'
         : 'numbers';
 
-  return async function ask(rawQuestion) {
+  // `context` is passed to `search` untouched (for example { sessionId } to include a user's uploads).
+  return async function ask(rawQuestion, context = {}) {
     const question = String(rawQuestion ?? '').trim().slice(0, maxQuestionLength);
     if (!question) return reply('invalid', 'Please type a question.');
 
     if (isAdviceRequest(question)) return reply('declined', DECLINED_MESSAGE);
 
-    const [vector] = await embed(question);
-    const hits = await search(vector, k);
+    const [vector] = await embed(question, 'query');
+    const hits = await search(vector, k, context);
     const passages = hits.filter((h) => h.score >= minScore);
     if (passages.length === 0) {
       return reply('not_sure', NOT_SURE_MESSAGE, [], { reason: 'no_relevant_passages' });
@@ -215,12 +227,10 @@ export function createRag({ embed, search, generate, config = {} }) {
     let corrected = false;
 
     if (cited.length === 0) {
-      // Citation markers that point at passages that do not exist are a sign of a bad answer.
-      if (/\[\s*\d/.test(finalAnswer)) {
-        return reply('not_sure', NOT_SURE_MESSAGE, [], { reason: 'invalid_citation', ...withDraft });
-      }
-      // Small models often forget the marker. If the answer clearly matches one retrieved
-      // passage, cite that passage ourselves. The checks below still apply.
+      // Small models often forget the marker, or cite a number that is not a passage (such as
+      // a section number from a heading). Drop such markers and, if the answer clearly matches
+      // one retrieved passage, cite that passage ourselves. The checks below still apply.
+      finalAnswer = finalAnswer.replace(/\s*\[[^\]]*\d[^\]]*\]/g, '').trim();
       if (!best || best.score < minAttribution) {
         return reply('not_sure', NOT_SURE_MESSAGE, [], { reason: 'no_citations', ...withDraft });
       }
@@ -287,7 +297,7 @@ export function createRag({ embed, search, generate, config = {} }) {
         issuer: p.issuer,
         page: p.page,
         url: p.source_url,
-        excerpt: p.content.slice(0, 400),
+        excerpt: makeExcerpt(p.content),
         score: Number(p.score.toFixed(3)),
       };
     });

@@ -17,9 +17,16 @@ async function postJson(url, body, headers = {}) {
   return res.json();
 }
 
+// nomic-embed-text is trained with task prefixes and retrieves noticeably better when they are
+// used: "search_document: " for stored text and "search_query: " for questions.
+// Set EMBED_PREFIX=off to disable, or if you switch to a model that does not use them.
+const USE_PREFIX = process.env.EMBED_PREFIX !== 'off' && /nomic-embed/i.test(EMBED_MODEL);
+
 // Embeddings always run locally through Ollama: free, and no rate limits during evaluation.
-export async function embed(texts) {
-  const input = Array.isArray(texts) ? texts : [texts];
+// kind is 'document' (default, for ingestion) or 'query' (for a user's question).
+export async function embed(texts, kind = 'document') {
+  const prefix = USE_PREFIX ? (kind === 'query' ? 'search_query: ' : 'search_document: ') : '';
+  const input = (Array.isArray(texts) ? texts : [texts]).map((t) => prefix + t);
   const data = await postJson(`${OLLAMA_URL}/api/embed`, { model: EMBED_MODEL, input });
   return data.embeddings;
 }

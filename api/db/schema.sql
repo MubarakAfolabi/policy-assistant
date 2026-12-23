@@ -20,6 +20,12 @@ CREATE TABLE IF NOT EXISTS chunks (
   embedding    vector(768) NOT NULL
 );
 
+-- Uploaded documents are private to one browser session and expire. owner = NULL means the
+-- shared library (data/raw). Safe to re-run on an existing database.
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS owner TEXT;
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS documents_owner_idx ON documents (owner);
+
 CREATE INDEX IF NOT EXISTS chunks_embedding_idx
   ON chunks USING hnsw (embedding vector_cosine_ops);
 

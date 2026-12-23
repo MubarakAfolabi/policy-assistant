@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pdf from 'pdf-parse/lib/pdf-parse.js';
 import { pool, toVector } from '../src/db.js';
-import { chunkText } from '../src/chunk.js';
+import { chunkMarkdown, chunkText } from '../src/chunk.js';
 import { embed } from '../src/llm.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -70,9 +70,14 @@ async function ingestOne(src) {
   }
 
   const pages = await extractPages(filePath);
+  // Markdown files are split by section (CHUNK_MODE=words turns that off). PDFs and text
+  // files are split by word count.
+  const bySection =
+    path.extname(src.filename).toLowerCase() === '.md' && process.env.CHUNK_MODE !== 'words';
   const pieces = [];
   for (const { page, text } of pages) {
-    for (const content of chunkText(text)) pieces.push({ page, content });
+    const parts = bySection ? chunkMarkdown(text, { docTitle: src.title }) : chunkText(text);
+    for (const content of parts) pieces.push({ page, content });
   }
   if (pieces.length === 0) {
     console.warn(`  skipped (no extractable text, maybe a scanned PDF): ${src.filename}`);

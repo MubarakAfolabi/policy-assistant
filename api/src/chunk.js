@@ -24,3 +24,39 @@ export function chunkText(
   }
   return chunks;
 }
+
+// Chunks a Markdown document by section instead of by word count, so each chunk covers one
+// topic (for example "Expenses") and starts with the document title and section heading.
+// Heading numbers ("8.") are dropped so a model does not mistake them for passage numbers.
+// A section longer than maxWords is split with chunkText, and every piece keeps the prefix.
+export function chunkMarkdown(
+  text,
+  { docTitle = '', maxWords = Number(process.env.CHUNK_MAX_SECTION) || 250, overlap = 30 } = {}
+) {
+  const cleanHeading = (h) => h.replace(/^\d+(?:\.\d+)*\.?\s*/, '').trim();
+
+  const sections = [];
+  let current = { heading: '', lines: [] };
+  for (const line of text.split(/\r?\n/)) {
+    const m = line.match(/^#{1,6}\s+(.*)$/);
+    if (m) {
+      sections.push(current);
+      current = { heading: cleanHeading(m[1]), lines: [] };
+    } else {
+      current.lines.push(line);
+    }
+  }
+  sections.push(current);
+
+  const chunks = [];
+  for (const { heading, lines } of sections) {
+    const body = lines.join(' ').replace(/\s+/g, ' ').trim();
+    if (!body) continue;
+    const prefix = [docTitle, heading].filter(Boolean).join(' - ');
+    const label = prefix ? `${prefix}: ` : '';
+    const words = body.split(' ');
+    if (words.length <= maxWords) chunks.push(label + body);
+    else for (const piece of chunkText(body, { size: maxWords, overlap })) chunks.push(label + piece);
+  }
+  return chunks;
+}
