@@ -8,6 +8,7 @@ import pdf from 'pdf-parse/lib/pdf-parse.js';
 import { pool, toVector } from '../src/db.js';
 import { chunkMarkdown, chunkText } from '../src/chunk.js';
 import { embed } from '../src/llm.js';
+import { describeError } from '../src/errors.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const RAW_DIR = path.join(ROOT, 'data', 'raw');
@@ -131,7 +132,7 @@ async function main() {
     try {
       await ingestOne(src);
     } catch (err) {
-      console.error(`  failed: ${src.filename}: ${err.message}`);
+      console.error(`  failed: ${src.filename}: ${describeError(err)}`);
     }
   }
 }

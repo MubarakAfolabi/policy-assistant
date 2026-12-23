@@ -65,3 +65,9 @@ test('declined question passes only when declined', () => {
   assert.equal(grade(dq, { status: 'declined', answer: '', sources: [] }).pass, true);
   assert.equal(grade(dq, { status: 'not_sure', answer: '', sources: [] }).pass, false);
 });
+
+test('normalise tolerates "50 %" and commas between words', () => {
+  assert.equal(normalise('paid at 50 % of salary'), 'paid at 50% of salary');
+  assert.equal(normalise('No, mileage is not provided'), 'no mileage is not provided');
+  assert.equal(normalise('₦50,000, approved'), '50000 approved');
+});

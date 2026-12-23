@@ -6,11 +6,14 @@
   "engines": { "node": ">=18" },
   "scripts": {
     "migrate": "node scripts/migrate.js",
+    "check:embed": "node scripts/check-embed.js",
+    "list:models": "node scripts/list-models.js",
     "ingest": "node scripts/ingest.js",
     "query": "node scripts/query.js",
     "ask": "node scripts/ask.js",
     "eval": "node scripts/eval.js",
     "eval:answers": "node scripts/eval-answers.js",
+    "regrade": "node scripts/regrade.js",
     "start": "node src/server.js",
     "test": "node --test test/*.test.js"
   },

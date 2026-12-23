@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pool, searchChunks } from '../src/db.js';
 import { embed, generate } from '../src/llm.js';
+import { describeError } from '../src/errors.js';
 import { createRag, parseGroundednessMode } from '../src/rag.js';
 import { classify, grade } from '../src/grade.js';
 
@@ -35,13 +36,14 @@ async function main() {
   );
 
   const rows = [];
+  let consecutiveErrors = 0;
   for (const [i, q] of run.entries()) {
     const started = Date.now();
     let result;
     try {
       result = await ask(q.question);
     } catch (err) {
-      result = { status: 'error', answer: String(err.message), sources: [] };
+      result = { status: 'error', answer: describeError(err), sources: [] };
     }
     const seconds = Math.round((Date.now() - started) / 100) / 10;
     const g = grade(q, result);
@@ -50,6 +52,20 @@ async function main() {
     console.log(
       `${String(i + 1).padStart(2)}. ${g.pass ? 'PASS' : 'FAIL'}  [${q.expected_status} -> ${result.status}${result.reason ? ': ' + result.reason : ''}]  ${seconds}s  ${q.question}`
     );
+    if (result.status === 'error') {
+      consecutiveErrors++;
+      console.log(`      error: ${result.answer.replace(/\s+/g, ' ').slice(0, 500)}`);
+      if (consecutiveErrors >= 3) {
+        console.error(
+          '\nStopped: 3 questions in a row failed with an error, so the model or database is not working.\n' +
+            'Fix the error above and run again. Nothing was saved.'
+        );
+        process.exitCode = 1;
+        return;
+      }
+    } else {
+      consecutiveErrors = 0;
+    }
     if (!g.pass) {
       if (g.missing.length) console.log(`      answer was missing: ${g.missing.join(', ')}`);
       const text = result.draft || (result.status === 'ok' ? result.answer : '');

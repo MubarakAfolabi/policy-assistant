@@ -78,6 +78,21 @@ Limits (all in `.env`): 5 MB per file, 5 documents per visitor, about 200 sectio
 
 Known limits to mention in the case study: uploaded text is untrusted and goes to the model as a passage (the citation and numbers checks still apply, but a crafted document could still try to steer the answer); the session id is not real authentication; the vector index filters by owner after searching, which is fine for a demo-sized library but would need a partial index or per-owner partitioning at scale.
 
+## Deploy online (free tiers)
+
+The local setup needs Ollama, which free hosts cannot run. To put the API online, use hosted models and a hosted database. Free-tier limits and terms change, so check each provider's current page.
+
+1. **Embeddings**: Google Gemini, `EMBED_PROVIDER=gemini`, `EMBED_MODEL=gemini-embedding-001`, `EMBED_DIM=768`, `EMBED_API_KEY` (from Google AI Studio). 768 matches the default database. Run `npm run check:embed` first to test the key.
+2. **Chat model** (OpenAI-compatible, for example Groq): `LLM_PROVIDER=openai-compatible`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `CHAT_MODEL` (a larger model than 3B).
+3. **Database**: a hosted Postgres with the `vector` extension (Neon and Supabase offer it). Use a **new, empty database**, because vectors from different embedding models are not compatible. Set `DATABASE_URL`, then run `npm run migrate` and `npm run ingest` once against it.
+4. **API host**: any Node host. Set the variables above plus `ALLOWED_ORIGIN` (your frontend's exact URL). Free web services sleep when idle, so the first request can take about a minute.
+5. **Frontend**: deploy to Vercel with `NEXT_PUBLIC_API_URL` set to the API's URL.
+6. **Check**: re-run `npm run eval:answers` against the hosted setup. The numbers will differ from the local 3B model, which is worth reporting as a second result.
+
+API keys live only in the API's environment variables. Never put them in the frontend or commit them.
+
+**Data handling.** Questions and uploaded text are sent to the providers you choose. Google's free (unpaid) Gemini terms say inputs may be used to improve its products and reviewed by people, and tell you not to send sensitive, confidential or personal information. The shared library here is public or fictional; the upload box warns visitors. Paid terms differ.
+
 ## Documents to collect (8-12)
 - 3-4 sample nonprofit staff handbooks or HR policy templates
 - 2-3 volunteer policy templates

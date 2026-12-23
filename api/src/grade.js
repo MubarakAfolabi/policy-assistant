@@ -11,7 +11,9 @@ export function normalise(text) {
     .toLowerCase()
     .replace(/(?<=\d),(?=\d{3}\b)/g, '') // 50,000 -> 50000
     .replace(/₦/g, '')
+    .replace(/\s+%/g, '%') // "50 %" -> "50%"
     .replace(/[-\u2010-\u2015]/g, ' ') // "one-month" -> "one month"
+    .replace(/[,;:]/g, ' ') // "No, mileage" -> "no mileage"
     .replace(/\s+/g, ' ');
 }
 

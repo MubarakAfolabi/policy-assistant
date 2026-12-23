@@ -3,3 +3,7 @@ node_modules/
 .next/
 *.log
 .DS_Store
+
+# local settings and keys
+.env.*
+!.env.example

@@ -1,5 +1,13 @@
 import 'dotenv/config';
+import net from 'node:net';
 import pg from 'pg';
+
+// Node tries each address of a host for only 250 ms by default, which can fail on a slow connection
+// to a hosted database. Allow 5 seconds.
+if (typeof net.setDefaultAutoSelectFamilyAttemptTimeout === 'function') {
+  net.setDefaultAutoSelectFamilyAttemptTimeout(5000);
+}
+
 
 export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 
