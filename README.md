@@ -1,129 +1,129 @@
-# Nonprofit Policy Assistant
+# Nonprofit Policy Assistant (API)
 
-A free, open demo of a retrieval-augmented (RAG) assistant that answers staff and volunteers' questions about a small nonprofit's written policies (leave, conduct, expenses, safeguarding, volunteering), with citations and a check that every answer is backed by the documents.
+A retrieval-augmented (RAG) assistant that answers staff and volunteers' questions about a small nonprofit's written policies, with a citation for every answer. If the documents don't cover a question it says "not sure", and it declines to give legal advice.
 
-> General information from policy documents. Not legal or HR advice. Independent demo built on public sample documents, not affiliated with any organisation.
+> General information from policy documents. Not legal or HR advice. An independent portfolio project built on public and fictional sample documents, not affiliated with any organisation.
+
+- **Frontend:** [policy-assistant-frontend](https://github.com/YOUR-USERNAME/policy-assistant-frontend) (Next.js)
+- **Live demo:** ADD-LINK-HERE
+- **Case study:** ADD-LINK-HERE
 
 ## What it does
-- Answers strictly from a library of policy documents and shows the document and page behind every answer.
-- Runs a **groundedness check**: a second pass verifies the answer is supported by the retrieved text, and blocks it if not.
-- Says "I'm not sure" when the documents don't cover the question.
-- Declines to give legal advice or decide individual disputes.
+
+- Answers only from a library of policy documents and shows the passage behind each answer.
+- Says "not sure" when nothing relevant is found, and declines legal-advice questions.
+- Checks its own answers: every number must appear in the retrieved text, and citations are verified.
+- Lets a visitor upload a PDF, `.txt` or `.md` file. It is private to that browser and deleted after 24 hours.
+
+## How it works
+
+```
+question → advice guard → embed → pgvector top-k → cited answer → checks → response
+```
+
+1. **Guard:** a pattern check declines legal-advice requests before any model call.
+2. **Retrieve:** the question is embedded and the closest passages are fetched from Postgres (pgvector, cosine). Passages scoring below `MIN_SCORE` (0.45) are dropped.
+3. **Answer:** the chat model may use only those passages and must cite them.
+4. **Verify:** citations are parsed and repaired, every number in the answer must appear in the passages, and failures come back as `unverified` instead of as an answer.
+
+Markdown documents are chunked by section; PDFs by words (150 per chunk, 30 overlap).
 
 ## Answer statuses (`POST /chat`)
+
 | status | meaning |
 | --- | --- |
 | `ok` | cited, verified answer |
-| `not_sure` | nothing relevant found, the model said it wasn't covered, or the answer had no citations |
-| `unverified` | the answer failed the groundedness check, so it was withheld |
+| `not_sure` | nothing relevant found, the model said it wasn't covered, or there were no citations |
+| `unverified` | the answer failed a check, so it was withheld |
 | `declined` | the question asked for legal advice or a decision on a personal case |
 | `invalid` | empty question |
 
+## Results
+
+On my 33-question test set (25 answerable, 5 not covered by the documents, 3 legal-advice):
+
+| Setup | Answerable correct | "Not sure" when not covered | Legal declined | Made-up answers |
+| --- | --- | --- | --- | --- |
+| Local, `llama3.2:3b` | 21/25 (84%) | 5/5 | 3/3 | 0 |
+| Hosted, `gpt-oss-120b` | 24/25 (96%) | 5/5 | 3/3 | 0 |
+
+I tuned against these questions, so treat them as a development set and expect lower scores on new questions. The one hosted miss turns an exception into the headline: the policy says volunteers must be 18, with 16 to 17 allowed only in the youth programme, and the model answered 16. Run it yourself with `npm run eval` and `npm run eval:answers`; saved runs are in `eval/results/`.
+
 ## Stack
-Next.js (`/web`, Phase 3) · Express (`/api`) · Postgres + pgvector · Ollama for free local embeddings and answers (swappable through `.env`)
 
-## Quick start
+Express · Postgres + pgvector · Ollama (local) or Gemini embeddings + Groq chat (hosted) · Neon for hosted Postgres
 
-1. `docker compose up -d` (Postgres with pgvector). No Docker? Install Postgres, enable `vector`, run `api/db/schema.sql`.
-2. Install Ollama, then `ollama pull nomic-embed-text` and `ollama pull llama3.2:3b` (check the Ollama library if a name has changed). If you change embedding model, update `vector(768)` in `api/db/schema.sql`.
+## Quick start (local, free)
+
+1. `docker compose up -d` starts Postgres with pgvector. No Docker? Install Postgres, enable `vector`, then run `npm run migrate`.
+2. Install [Ollama](https://ollama.com), then `ollama pull nomic-embed-text` and `ollama pull llama3.2:3b`.
 3. `cp .env.example api/.env && cd api && npm install`
-4. Put documents in `data/raw/` and list them in `data/sources.csv`.
-5. `npm run ingest`
-6. Try it:
+4. `npm run migrate && npm run ingest`
+5. Try it:
    ```bash
-   npm run query -- "How many days of annual leave do staff get?"   # retrieval only
-   npm run ask   -- "How many days of annual leave do staff get?"   # full pipeline
-   npm start                                                        # API on :4000
-   npm test                                                         # unit tests, no DB or model needed
+   npm run ask -- "How many days of annual leave do staff get?"   # full pipeline
+   npm start                                                      # API on :4000
+   npm test                                                       # unit tests, no DB or model needed
    ```
 
-API example:
 ```bash
 curl -X POST localhost:4000/chat -H 'Content-Type: application/json' \
   -d '{"question": "What is the expenses approval process?"}'
 ```
 
-## Run the chat website
-
-Two terminals:
-
-```bash
-# 1. API (from api/)
-npm start                      # http://localhost:4000
-
-# 2. Website (from web/)
-cp .env.example .env.local     # NEXT_PUBLIC_API_URL=http://localhost:4000
-npm install
-npm run dev                    # http://localhost:3000
-```
-
-The page shows cited answers with expandable sources, clear messages for "not sure", "couldn't verify" and "can't help with that", and the list of documents the assistant uses (`GET /documents`). Answers can take 15 to 60 seconds on a local model, so a loading message is shown.
-
-## Uploads
-
-Visitors can add their own PDF, `.txt` or `.md` file. It is private to their browser and deleted after 24 hours (`UPLOAD_TTL_HOURS`). Chat answers then draw on the shared library plus that visitor's uploads only.
-
-**One-time step on an existing database** (Docker only applies `schema.sql` on a fresh volume): `cd api && npm run migrate`.
-
-How it works: the frontend makes a random id once (`crypto.randomUUID()`, kept in `localStorage`) and sends it as the `X-Session-Id` header on every call. It is not a login. It only keeps one visitor's files apart from another's, so treat it as a secret and never list it.
+## API
 
 | Call | Notes |
 | --- | --- |
-| `POST /upload` | Body is the raw file. Headers: `X-Session-Id`, `X-Filename` (URL-encoded). Returns `201 {document:{id,title,issuer,chunks,expires_at,uploaded:true}}`. Errors `{error}`: 400 bad file or session, 409 too many documents, 413 too large, 415 wrong type, 422 no readable text, 429 rate limit. Slow (seconds to a minute) because every chunk is embedded locally. |
-| `GET /documents` | Shared library plus this session's uploads. Uploads carry `id`, `uploaded:true`, `expires_at`. |
-| `DELETE /documents/:id` | Only the owning session can delete. `204`, or `404`. |
-| `POST /chat` | Send the same `X-Session-Id` header to include the visitor's uploads. |
+| `POST /chat` | `{question}` → `{status, answer, sources}`. Send `X-Session-Id` to include that visitor's uploads. |
+| `GET /documents` | Shared library plus this session's uploads. |
+| `POST /upload` | Raw file body. Headers: `X-Session-Id`, `X-Filename` (URL-encoded). Errors: 400 bad file, 409 too many documents, 413 too large, 415 wrong type, 422 no readable text, 429 rate limit. |
+| `DELETE /documents/:id` | Only the owning session can delete. |
 
-Limits (all in `.env`): 5 MB per file, 5 documents per visitor, about 200 sections per document, 5 uploads per minute per IP. Scanned PDFs (images of text) are rejected.
-
-Known limits to mention in the case study: uploaded text is untrusted and goes to the model as a passage (the citation and numbers checks still apply, but a crafted document could still try to steer the answer); the session id is not real authentication; the vector index filters by owner after searching, which is fine for a demo-sized library but would need a partial index or per-owner partitioning at scale.
+Upload limits (set in `.env`): 5 MB per file, 5 documents per visitor, `UPLOAD_MAX_CHUNKS` sections per document, 5 uploads per minute per IP. Scanned PDFs (images of text) are rejected.
 
 ## Deploy online (free tiers)
 
-The local setup needs Ollama, which free hosts cannot run. To put the API online, use hosted models and a hosted database. Free-tier limits and terms change, so check each provider's current page.
+Free hosts can't run Ollama, so the hosted setup uses hosted models. Free-tier limits and terms change; check each provider.
 
-1. **Embeddings**: Google Gemini, `EMBED_PROVIDER=gemini`, `EMBED_MODEL=gemini-embedding-001`, `EMBED_DIM=768`, `EMBED_API_KEY` (from Google AI Studio). 768 matches the default database. Run `npm run check:embed` first to test the key.
-2. **Chat model** (OpenAI-compatible, for example Groq): `LLM_PROVIDER=openai-compatible`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `CHAT_MODEL` (a larger model than 3B).
-3. **Database**: a hosted Postgres with the `vector` extension (Neon and Supabase offer it). Use a **new, empty database**, because vectors from different embedding models are not compatible. Set `DATABASE_URL`, then run `npm run migrate` and `npm run ingest` once against it.
-4. **API host**: any Node host. Set the variables above plus `ALLOWED_ORIGIN` (your frontend's exact URL). Free web services sleep when idle, so the first request can take about a minute.
-5. **Frontend**: deploy to Vercel with `NEXT_PUBLIC_API_URL` set to the API's URL.
-6. **Check**: re-run `npm run eval:answers` against the hosted setup. The numbers will differ from the local 3B model, which is worth reporting as a second result.
+1. **Database:** create an empty Neon project and use its connection string as `DATABASE_URL`. Use a new database, since vectors from different embedding models are not compatible.
+2. **Embeddings:** Gemini. `EMBED_PROVIDER=gemini`, `EMBED_MODEL=gemini-embedding-001`, `EMBED_DIM=768`, `EMBED_API_KEY`.
+3. **Chat:** Groq. `LLM_PROVIDER=openai-compatible`, `OPENAI_BASE_URL=https://api.groq.com/openai/v1`, `OPENAI_API_KEY`, `CHAT_MODEL=openai/gpt-oss-120b`.
+4. **Settings:** `CHUNK_SIZE=150`, `CHUNK_OVERLAP=30`, `CHUNK_MODE=section`, `CHUNK_MAX_SECTION=250`, `UPLOAD_MAX_CHUNKS=100`, `ALLOWED_ORIGIN=<your frontend URL>`.
+5. **Load data once** from your machine, pointing at Neon: `npm run check:embed`, `npm run migrate`, `npm run ingest`.
+6. **API host:** deploy `api/` to a Node host (for example Render). Build command `npm install`, start command `npm start`, and the same variables as above. Free services sleep when idle, so the first request can take about a minute.
+7. **Frontend:** deploy to Vercel with `NEXT_PUBLIC_API_URL` set to the API's URL.
 
-API keys live only in the API's environment variables. Never put them in the frontend or commit them.
+Keys live only in the API host's environment variables. Never put them in the frontend or commit them.
 
-**Data handling.** Questions and uploaded text are sent to the providers you choose. Google's free (unpaid) Gemini terms say inputs may be used to improve its products and reviewed by people, and tell you not to send sensitive, confidential or personal information. The shared library here is public or fictional; the upload box warns visitors. Paid terms differ.
+## Privacy and limits
 
-## Documents to collect (8-12)
-- 3-4 sample nonprofit staff handbooks or HR policy templates
-- 2-3 volunteer policy templates
-- 2 safeguarding / code of conduct templates
-- The Nigerian Labour Act, if you want a local legal baseline
-
-Use sources that allow reuse (check each licence or terms), keep the issuer and URL in `sources.csv`, and keep the "independent demo" label visible.
+- In the hosted setup, questions and uploaded text are sent to Google (embeddings) and Groq (chat). Google's unpaid Gemini terms allow review and product improvement, so don't upload confidential files. The upload box says so.
+- Only extracted passages and embeddings are stored, never the file, and they expire after 24 hours.
+- The session id (random, kept in the browser) separates visitors but is not a login. Whoever runs the database can read stored passages.
+- Uploaded text is untrusted. The checks reduce prompt-injection risk but don't remove it.
+- Groq's free tier allows about two questions a minute.
+- The vector search filters by owner after searching, which is fine at demo size but would need a partial index at scale.
 
 ## Tuning
-- `MIN_SCORE` (default 0.45): passages below this similarity are ignored. Too high and good answers become "not sure"; too low and weak passages leak in. Tune it with `npm run eval`.
-- **Chunking:** Markdown documents are split by section, so each chunk is one topic with the document title and heading attached. PDFs are split by word count. After changing chunking or embedding settings, run `npm run ingest` again.
-- `TOP_K` (default 5).
-- `GROUNDEDNESS_CHECK`: `numbers` (default), `llm`, `both` or `off`. `numbers` blocks any answer containing a figure that is not in the retrieved text, or that does not resemble the passage it cites. `llm` adds a second model pass. See `eval/results/` for measured differences.
-- The code also repairs two common small-model slips: a missing citation is assigned to the passage that best matches the answer, and a wrong citation is replaced when another passage matches clearly better.
-- Small local models can be weak fact-checkers. If the check is too strict or too lenient, try a larger local model or a hosted free tier through `LLM_PROVIDER=openai-compatible`.
 
-## Roadmap
-- [x] Phase 1: ingestion and retrieval
-- [x] Phase 2: cited answers, groundedness check, `/chat` API
-- [x] Phase 3: Next.js chat UI (`/web`)
-- [ ] Phase 4: evaluation (`eval/questions.json`)
-- [ ] Phase 5: deploy, demo video, case study
+- `MIN_SCORE` (0.45): passages below it are ignored. Too high gives "not sure" on good questions; too low lets weak passages in.
+- `TOP_K` (5): passages sent to the model.
+- `GROUNDEDNESS_CHECK`: `numbers` (default), `llm`, `both` or `off`. `numbers` is recommended; the `llm` judge was unreliable on a 3B model.
+- After changing chunking or embedding settings, run `npm run ingest` again.
+
+## Documents and licences
+
+Only documents I'm allowed to reuse are included: fictional "Example Community Trust" policies written for this project, the Nigerian Labour Act (public law), and an ACNC template under CC BY 4.0 (attribution in `data/ATTRIBUTION.md`). Documents with unclear licences are not in the repo.
 
 ## Layout
+
 ```
-web/app/{layout,page,chat}.js, globals.css
 api/
   db/schema.sql
-  src/{db,chunk,llm,prompts,rag,ratelimit,server}.js
-  scripts/{ingest,query,ask,eval}.js
-  test/rag.test.js
+  src/{db,chunk,llm,prompts,rag,upload,ratelimit,server}.js
+  scripts/{migrate,ingest,query,ask,eval,eval-answers,regrade,check-embed}.js
+  test/
 data/{raw/,sources.csv}
-eval/questions.json
+eval/{questions.json,results/}
 ```
