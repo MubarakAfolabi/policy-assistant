@@ -4,9 +4,8 @@ A retrieval-augmented (RAG) assistant that answers staff and volunteers' questio
 
 > General information from policy documents. Not legal or HR advice. An independent portfolio project built on public and fictional sample documents, not affiliated with any organisation.
 
-- **Frontend:** [policy-assistant-frontend](https://github.com/YOUR-USERNAME/policy-assistant-frontend) (Next.js)
-- **Live demo:** ADD-LINK-HERE
-- **Case study:** ADD-LINK-HERE
+- **Frontend:** [policy-assistant-frontend](https://github.com/MubarakAfolabi/policy-assistant-frontend) (Next.js)
+- **Live demo:** https://policy-assistant-frontend-roan.vercel.app/
 
 ## What it does
 
@@ -30,22 +29,22 @@ Markdown documents are chunked by section; PDFs by words (150 per chunk, 30 over
 
 ## Answer statuses (`POST /chat`)
 
-| status | meaning |
-| --- | --- |
-| `ok` | cited, verified answer |
-| `not_sure` | nothing relevant found, the model said it wasn't covered, or there were no citations |
-| `unverified` | the answer failed a check, so it was withheld |
-| `declined` | the question asked for legal advice or a decision on a personal case |
-| `invalid` | empty question |
+| status       | meaning                                                                              |
+| ------------ | ------------------------------------------------------------------------------------ |
+| `ok`         | cited, verified answer                                                               |
+| `not_sure`   | nothing relevant found, the model said it wasn't covered, or there were no citations |
+| `unverified` | the answer failed a check, so it was withheld                                        |
+| `declined`   | the question asked for legal advice or a decision on a personal case                 |
+| `invalid`    | empty question                                                                       |
 
 ## Results
 
 On my 33-question test set (25 answerable, 5 not covered by the documents, 3 legal-advice):
 
-| Setup | Answerable correct | "Not sure" when not covered | Legal declined | Made-up answers |
-| --- | --- | --- | --- | --- |
-| Local, `llama3.2:3b` | 21/25 (84%) | 5/5 | 3/3 | 0 |
-| Hosted, `gpt-oss-120b` | 24/25 (96%) | 5/5 | 3/3 | 0 |
+| Setup                  | Answerable correct | "Not sure" when not covered | Legal declined | Made-up answers |
+| ---------------------- | ------------------ | --------------------------- | -------------- | --------------- |
+| Local, `llama3.2:3b`   | 21/25 (84%)        | 5/5                         | 3/3            | 0               |
+| Hosted, `gpt-oss-120b` | 24/25 (96%)        | 5/5                         | 3/3            | 0               |
 
 I tuned against these questions, so treat them as a development set and expect lower scores on new questions. The one hosted miss turns an exception into the headline: the policy says volunteers must be 18, with 16 to 17 allowed only in the youth programme, and the model answered 16. Run it yourself with `npm run eval` and `npm run eval:answers`; saved runs are in `eval/results/`.
 
@@ -73,12 +72,12 @@ curl -X POST localhost:4000/chat -H 'Content-Type: application/json' \
 
 ## API
 
-| Call | Notes |
-| --- | --- |
-| `POST /chat` | `{question}` → `{status, answer, sources}`. Send `X-Session-Id` to include that visitor's uploads. |
-| `GET /documents` | Shared library plus this session's uploads. |
-| `POST /upload` | Raw file body. Headers: `X-Session-Id`, `X-Filename` (URL-encoded). Errors: 400 bad file, 409 too many documents, 413 too large, 415 wrong type, 422 no readable text, 429 rate limit. |
-| `DELETE /documents/:id` | Only the owning session can delete. |
+| Call                    | Notes                                                                                                                                                                                  |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /chat`            | `{question}` → `{status, answer, sources}`. Send `X-Session-Id` to include that visitor's uploads.                                                                                     |
+| `GET /documents`        | Shared library plus this session's uploads.                                                                                                                                            |
+| `POST /upload`          | Raw file body. Headers: `X-Session-Id`, `X-Filename` (URL-encoded). Errors: 400 bad file, 409 too many documents, 413 too large, 415 wrong type, 422 no readable text, 429 rate limit. |
+| `DELETE /documents/:id` | Only the owning session can delete.                                                                                                                                                    |
 
 Upload limits (set in `.env`): 5 MB per file, 5 documents per visitor, `UPLOAD_MAX_CHUNKS` sections per document, 5 uploads per minute per IP. Scanned PDFs (images of text) are rejected.
 
